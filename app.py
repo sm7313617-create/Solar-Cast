@@ -1,0 +1,29 @@
+from flask import Flask, request, jsonify, render_template
+import joblib
+
+app = Flask(__name__)
+
+# load your trained model
+model = joblib.load("solar_model.pkl")
+
+@app.route("/")
+def home():
+    # this looks for templates/index.html
+    return render_template("index.html")
+
+@app.route("/predict", methods=["POST"])
+def predict():
+    data = request.get_json()
+
+    region = data.get("Region")
+    intensity = float(data.get("Intensity", 0))
+    duration = float(data.get("Duration", 0))
+
+    X = [[region, intensity, duration]]
+    predicted = model.predict(X)[0]
+
+    return jsonify({"predicted_supply": float(predicted)})
+
+if __name__ == "__main__":
+    # for local testing only
+    app.run(debug=True)
